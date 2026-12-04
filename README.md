@@ -1,6 +1,14 @@
 # Material Classifier
 
-A PyTorch image classifier for **metal**, **paper**, and **plastic**. The project compares a custom CNN with transfer learning on ResNet-18 and measures how each model responds to a simulated warm color cast.
+A computer vision prototype for sorting everyday recyclables by material. Upload a photo of a single object, such as a drinks can, a sheet of paper, or a plastic bottle. The app predicts **metal**, **paper**, or **plastic** and shows a score for each class.
+
+[Run the app locally](#predict-in-the-browser)
+
+<!-- Add the screenshot at docs/material-classifier-demo.png, then uncomment the image below.
+![Material Classifier app with a photo upload, image preview, and prediction scores](docs/material-classifier-demo.png)
+-->
+
+The project compares a custom CNN with a fine-tuned ResNet-18 and measures how each model responds to a simulated warm color cast.
 
 ## Results
 
