@@ -4,9 +4,8 @@ A computer vision prototype for sorting everyday recyclables by material. Upload
 
 [Run the app locally](#predict-in-the-browser)
 
-<!-- Add the screenshot at docs/material-classifier-demo.png, then uncomment the image below.
 ![Material Classifier app with a photo upload, image preview, and prediction scores](docs/material-classifier-demo.png)
--->
+
 
 The project compares a custom CNN with a fine-tuned ResNet-18 and measures how each model responds to a simulated warm color cast.
 
