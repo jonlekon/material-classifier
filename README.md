@@ -1,17 +1,33 @@
 # Material Classifier
 
-A small PyTorch convolutional neural network that classifies photos of individual objects as **metal**, **paper**, or **plastic**. The project explores two questions: how much the CNN improves over a majority-class baseline, and how its predictions change when the same images are given a warmer color cast.
+A PyTorch image classifier for **metal**, **paper**, and **plastic**. The project compares a custom CNN with transfer learning on ResNet-18 and measures how each model responds to a simulated warm color cast.
 
 ## Results
 
-The final model used 25% warm-color augmentation during training. It was trained for three epochs with seed 42, then evaluated on 225 held-out images in their original form and with a simulated warm shift.
+### Validation comparison
 
-| Test condition | Paper-only baseline | CNN |
-|---|---:|---:|
-| Original images | 40.0% (90/225) | **51.1% (115/225)** |
-| Simulated warm shift | 40.0% (90/225) | **56.0% (126/225)** |
+All rows use seed 42 and the same 222 validation images. Mean macro-F1 weights the original and warm-shifted conditions equally.
+
+| Model | Original accuracy | Warm-shifted accuracy | Mean macro-F1 | Warm-shifted metal recall |
+|---|---:|---:|---:|---:|
+| Custom CNN, best extended-training checkpoint | 71.6% | 64.4% | 0.6674 | 31/61 |
+| ResNet-18, frozen backbone | 92.3% | 91.9% | 0.9182 | 56/61 |
+| ResNet-18, fine-tuned last block | **98.6%** | **98.2%** | **0.9835** | **61/61** |
+
+The selected ResNet-18 checkpoint came from fine-tuning epoch 5. All of its remaining validation errors involved plastic images predicted as paper or metal.
+
+### Held-out test results
+
+The custom CNN results below are from the initial three-epoch model with 25% warm augmentation and seed 42. The ResNet-18 results are from the selected fine-tuned checkpoint.
+
+| Test condition | Paper-only baseline | Custom CNN | Fine-tuned ResNet-18 |
+|---|---:|---:|---:|
+| Original images | 40.0% (90/225) | 51.1% (115/225) | Pending |
+| Simulated warm shift | 40.0% (90/225) | 56.0% (126/225) | **93.8% (211/225)** |
 
 The baseline always predicts paper, the most frequent class in the training set.
+
+ResNet-18 achieved **0.9336 macro-F1 under the simulated warm shift** and **0.9291 mean test macro-F1** across both conditions. Warm-shifted recall was **90.3% for metal (56/62)**, **97.8% for paper (88/90)**, and **91.8% for plastic (67/73)**.
 
 ## Dataset
 
@@ -38,7 +54,9 @@ The lighting experiment started with a validation error analysis. I compared the
 | 25% | 55.9% | **53.4%** |
 | 50% | 54.5% | 51.6% |
 
-I chose 25% because it gave the best average when the two validation conditions were weighted equally. Metal remained difficult under the warm shift. This experiment measures sensitivity to a specific synthetic color change on TrashNet. Paired photos under different real lighting would help assess how well the result transfers.
+I chose 25% because it gave the best average when the two validation conditions were weighted equally. I then used the same warm augmentation for transfer learning. I trained ResNet-18's new three-class head with the backbone frozen, then fine-tuned the last residual block and the head together from the best head checkpoint.
+
+The experiment measures sensitivity to a specific synthetic color change on TrashNet. Paired photos under different real lighting would help assess how well the result transfers.
 
 ## Run locally
 
@@ -60,6 +78,19 @@ Download the [TrashNet resized image archive](https://github.com/garythung/trash
 
 Use the existing `splits.csv` to reproduce the experiment. If the file is missing, generate it first with `.\.venv\Scripts\python.exe src\create_split.py`. The training script reports validation metrics after each epoch and evaluates the test split after the final epoch.
 
+### Train and evaluate ResNet-18
+
+```powershell
+.\.venv\Scripts\python.exe src\train_resnet18.py --seed 42
+.\.venv\Scripts\python.exe src\evaluate_resnet18.py
+```
+
+The first command trains the head and then fine-tunes the last residual block. The evaluation command loads `resnet18_finetuned_seed42.pt` from the project root and runs inference on the test split.
+
+### Predict in the browser
+
+Install Streamlit once with `.\.venv\Scripts\python.exe -m pip install streamlit`. Keep `resnet18_finetuned_seed42.pt` in the project root and double-click `launch_app.bat`. The app opens locally in your browser and accepts a photo of one object.
+
 ## Code layout
 
 | File | Purpose |
@@ -70,4 +101,10 @@ Use the existing `splits.csv` to reproduce the experiment. If the file is missin
 | `src/dataset.py` | Read split assignments and convert images to tensors |
 | `src/model.py` | Define the CNN |
 | `src/train.py` | Train the model and evaluate both image conditions |
+| `src/train_augmented.py` | Compare augmentation strategies and train with early stopping |
+| `src/train_resnet18.py` | Train the ResNet-18 head and fine-tune the last block |
+| `src/evaluate_resnet18.py` | Score a saved ResNet-18 on the held-out test images |
+| `src/predict.py` | Run custom CNN predictions from the command line and share inference helpers |
+| `src/app.py` | Classify uploaded photos with ResNet-18 |
+| `launch_app.bat` | Start the local browser app on Windows |
 | `splits.csv` | Store the fixed split assignments |
