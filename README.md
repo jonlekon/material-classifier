@@ -1,6 +1,6 @@
 # Material Classifier
 
-A computer vision prototype for sorting everyday recyclables by material. Upload a photo of a single object, such as a drinks can, a sheet of paper, or a plastic bottle. The app predicts **metal**, **paper**, or **plastic** and shows a score for each class.
+A computer vision prototype for sorting everyday recyclables by material. Upload a photo of a single object, such as a drinks can, a sheet of paper, or a plastic bottle. The app predicts **metal**, **paper**, or **plastic** and shows a score for each class.[^ki]
 
 [Run the app locally](#predict-in-the-browser)
 
@@ -115,3 +115,5 @@ Install Streamlit once with `.\.venv\Scripts\python.exe -m pip install streamlit
 | `src/app.py` | Classify uploaded photos with ResNet-18 |
 | `launch_app.bat` | Start the local browser app on Windows |
 | `splits.csv` | Store the fixed split assignments |
+
+[^ki]: Dieses Projekt entstand mit Unterstützung von ChatGPT bei der Implementierung, Fehlersuche und Dokumentation. Ich habe die Experimente lokal ausgeführt, die Ergebnisse geprüft und die Vorhersagefehler anhand der Referenzbilder untersucht.
